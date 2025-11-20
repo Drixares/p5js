@@ -1,16 +1,32 @@
 // MATTEO MARCHELLI
 
-function keyPressed() {
-	if (key === " " || key === "Spacebar") {
-	  // Save as SVG
-	  saveCanvas("mon_fractal", "svg");
-	}
-	if (key.toLowerCase() === "f") {
-	  saveCanvas("mon_fractal", "png");
-	}
-	// Show instructions again after saving
-	showInstructions = true;
-  }
+function saveCanvasAsSVG() {
+	const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+	svg.setAttribute("width", width);
+	svg.setAttribute("height", height);
+	svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+	
+	const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+	image.setAttribute("href", canvas.toDataURL("image/png"));
+	image.setAttribute("width", width);
+	image.setAttribute("height", height);
+	svg.appendChild(image);
+	
+	const svgBlob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+	const url = URL.createObjectURL(svgBlob);
+	const link = document.createElement("a");
+	link.href = url;
+	link.download = "mon_fractal.svg";
+	link.click();
+	URL.revokeObjectURL(url);
+}
+
+function saveCanvasAsPNG() {
+	const link = document.createElement("a");
+	link.download = "mon_fractal.png";
+	link.href = canvas.toDataURL("image/png");
+	link.click();
+}
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -151,6 +167,16 @@ function animate() {
 
 window.addEventListener("resize", () => {
 	init();
+});
+
+document.addEventListener("keydown", (event) => {
+	if (event.code === "Space" || event.key === " ") {
+		event.preventDefault();
+		saveCanvasAsSVG();
+	}
+	if (event.key.toLowerCase() === "f") {
+		saveCanvasAsPNG();
+	}
 });
 
 init();
